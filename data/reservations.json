@@ -152,13 +152,6 @@
       "customerName": "Poyraz Ali",
       "phone": "",
       "notes": ""
-    },
-    {
-      "id": "6f5d3006-d4af-462b-82fe-f9cb55f65e3b",
-      "court": "Ana Kort",
-      "startTime": "21:00",
-      "customerName": "Necmettin Erbakan",
-      "date": "2026-12-31"
     }
   ],
   "courses": [
@@ -215,6 +208,14 @@
       "courseName": "İlay",
       "description": "",
       "startDate": "2026-11-09"
+    },
+    {
+      "id": "6f5d3006-d4af-462b-82fe-f9cb55f65e3b",
+      "court": "Ana Kort",
+      "startTime": "21:00",
+      "courseName": "Necmettin Erbakan",
+      "startDate": "2026-12-31",
+      "dayOfWeek": 3
     }
   ]
 }
