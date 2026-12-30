@@ -1,148 +1,34 @@
-# Court Schedule
+# Saha Programı · Court Schedule
 
-A static tennis court reservation board. No backend, no database — the page
-reads and writes a JSON file (`data/reservations.json`) in this repo directly
-through the GitHub REST API, and GitHub Pages serves the static files.
+[Open the calendar](https://melihberksonmez.github.io/tennis-court-reservation/)
 
-This copy is wired to:
+A Turkish and English schedule for one court, hosted on GitHub Pages with no build step. Reservations are saved in this repository on the main branch.
 
-- Repo owner: `MelihBerkSonmez`
-- Repo: `tennis-court-reservation`
-- Branch: `main`
-- Data file: `data/reservations.json` (at the repo root, no subfolder wrapper)
+## Telefonda kullanım
 
-Those are hardcoded at the top of `app.js` (`DEFAULT_CONFIG`) — there's no
-connection screen in the UI anymore. If you ever fork this for a different
-repo, that's the one place to change.
+1. **Bugün** ile bugüne dönün. Başka bir tarih için haftanın gününe veya ay adına dokunun. Oklar haftayı değiştirir.
+2. Boş saate dokunun, ad yazın veya önerilerden seçin, **Kaydet** düğmesine basın. Kayıt onayını bekleyin.
+3. Bir rezervasyona dokunup **Düzenle veya taşı** ile isim, tarih ya da saati değiştirin. Haftalık kursa çevirmek için **Her hafta tekrarla** seçeneğini işaretleyin.
+4. Bir kursta yalnızca seçilen dersi ya da o tarihten sonraki dersleri değiştirebilirsiniz. **Sadece bu dersi iptal et** diğer haftaları etkilemez. **Bu tarihten itibaren bitir** geçmişi korur. **Tüm kursu sil** geçmiş dersleri de siler.
+5. Bir işlem doğrulanamadıysa yeniden kaydetmeden önce programı yenileyin. Kişisel bilgileri girmeyin. İsimler ve saatler herkese açık GitHub kayıtlarında görünür.
 
-## How it works
+## Access and hosting
 
-- **Reading** the weekly schedule works for anyone who opens the page, no
-  login needed.
-- **Writing** (adding/cancelling reservations) requires a GitHub personal
-  access token with write access to this repo, entered under the **Admin**
-  button in the top right. The token field is masked by default like a
-  password — there's a **Show** button next to it if you need to check what
-  you typed, so it isn't visible on-screen to someone glancing at your
-  device.
-- Every save is a git commit to `data/reservations.json`, so you get a full
-  reservation history for free in the repo's commit log.
+- Serve the root of main with GitHub Pages. The public view shows availability. The underlying JSON and Git history are public, including names and times. Use first names or aliases only. The read-only interface is not an access control for data.
+- Choose **Yönetici / Admin** and enter a fine-grained GitHub personal access token scoped to this repository with Contents read and write. Never commit a token. Only use the remember option on a personal device. Sign out with **Çıkış yap / Sign out**. A successful read alone does not guarantee write permission.
+- Previously saved token and language preferences are supported. Reload old tabs after upgrades. The old application does not understand course exceptions or end dates.
+- The schedule uses Europe/Istanbul time. Court, hourly slots and timezone are in schedule.js. The GitHub Contents API URL and main branch are in storage.js. Update existing data before changing the allowed court or hours.
 
-## One-time setup
+## Schedule rules
 
-1. **Push these files** to the `tennis-court-reservation` repo under
-   `MelihBerkSonmez`, keeping the structure: `index.html`, `style.css`,
-   `app.js`, and `data/reservations.json`.
-2. **Enable Pages**: repo → Settings → Pages → Build and deployment →
-   Source: "Deploy from a branch" → branch `main`, folder `/ (root)` →
-   Save. The site will be at
-   `https://melihberksonmez.github.io/tennis-court-reservation/`.
-3. **Create a token**:
-   - GitHub → Settings → Developer settings → Personal access tokens →
-     Fine-grained tokens → Generate new token.
-   - Repository access: only `tennis-court-reservation`.
-   - Permissions: **Contents → Read and write**. Nothing else needed.
-   - Set an expiration and regenerate it periodically.
-4. **Open the site**, click **Admin**, paste the token, and click
-   **Save token**. Leave "remember on this device" unchecked on
-   shared/public computers — otherwise it only lasts that browser tab.
+Phones open on a day. Larger screens open on a week. Tap the month to jump to any date or a weekday header to see that day. For a one-time booking tap a free hour, enter a name, and save. Suggestions come from existing bookings and courses. No separate contact list is stored.
 
-## Weekly courses (recurring reservations)
+To reschedule, open a booking and edit the destination. Every move is one file update. A course repeats weekly from startDate through optional endDate (inclusive), excluding skipDates. Weekdays run from Monday (0) to Sunday (6). Moving just one class creates an exception and an independent booking. Editing future classes splits the pattern and retains prior lessons. A later one-off conflict can be explicitly skipped. Unresolved overlaps block the change.
 
-Besides one-off reservations, you can now mark a slot as a **weekly course** —
-a class or group that repeats on the same day and time every week
-indefinitely (e.g. "Beginner Group, Mondays 18:00").
+Data lives in data/reservations.json with a reservations array and an optional courses array. Existing records remain readable. The booking form only collects the name. Duplicate slots are flagged without silently deleting records.
 
-- When booking an open slot, check **"Weekly course (repeats every week)"**.
-  The phone field disappears (not needed for a course) and the Name field
-  becomes the course name; Notes becomes an optional description.
-- A course is stored once — as a day-of-week + time pattern starting from
-  the date you created it — not as 52 separate entries. It automatically
-  shows as taken on that same weekday/time every week from then on, shown
-  in blue with a ↻ icon so it's visually distinct from a one-off booking.
-- Clicking a course-occupied slot shows its details with a **Delete course**
-  button, which removes the whole recurring pattern (not just one week).
-- Courses never apply to weeks before the date they were created on, so
-  creating a course doesn't retroactively claim past slots.
+The app reads and validates the latest data before saving a copy, retries version conflicts up to three attempts, and checks for a lost acknowledgement before reporting an uncertain save. After a network error, refresh and verify the slot before trying again. Invalid or missing data blocks writes. Restore a known good version from history if needed, taking care to preserve newer bookings.
 
-This is stored as a new `courses` array alongside `reservations` in
-`data/reservations.json`. Existing data files without a `courses` key keep
-working unchanged — it's treated as empty until you add your first course.
+## Development
 
-```json
-{
-  "reservations": [ ... ],
-  "courses": [
-    {
-      "id": "unique-id",
-      "court": "Ana Kort",
-      "dayOfWeek": 0,
-      "startTime": "18:00",
-      "courseName": "Beginner Group",
-      "description": "",
-      "startDate": "2026-09-07"
-    }
-  ]
-}
-```
-
-`dayOfWeek` is a plain number, Monday = 0 through Sunday = 6 — deliberately
-not a translated day name, so a course still matches correctly after
-switching the site's language.
-
-## What changed from a plain day view
-
-The schedule now shows a full week (Mon–Sun) at once as a grid — time slots
-down the side, days across the top. Use the arrows to move a week at a time,
-**This week** to jump back to today's week, or the date field to jump to any
-specific week. Clicking an open cell books it; clicking a booked cell shows
-the reservation details and (if you're signed in with a token) a cancel
-button.
-
-## Multiple tabs left open
-
-If the site is open in more than one tab (or left open and unused for a
-while), saving used to be able to fail with "the schedule changed elsewhere"
-if the data had moved on since that tab loaded it. Saving now always fetches
-the latest data first and re-applies your change on top of it, retrying
-automatically if it loses a race — so a tab that's been sitting idle just
-works when you come back to it, instead of erroring. A tab also refreshes
-itself the moment it becomes visible again (e.g. switching back to it).
-The only case that still shows a message is the genuine one: someone booked
-the *exact same slot* in the moment between your tap and the save — then
-you're told to pick another time, since there's nothing to retry there.
-
-## Things to know before you rely on this
-
-- **The data file is public** if this repo is public, which it needs to be
-  for free GitHub Pages hosting in most cases. Anyone who knows the repo URL
-  can read `data/reservations.json` directly — names, phone numbers, and
-  notes included. If that's a concern, drop phone numbers from the form, or
-  look into a private repo plus GitHub's current docs on private Pages
-  access for your account type.
-- **Rate limits**: authenticated requests get 5,000/hour; unauthenticated
-  reads (visitors without a token) get 60/hour from the same network — fine
-  for one court's traffic.
-- **Concurrent edits**: the app uses the file's git SHA to avoid silently
-  overwriting someone else's change. If two admins save at once, the second
-  save is rejected and the app reloads the latest data so they can retry.
-- **Court/hours config**: edit the constants at the top of `app.js`
-  (`COURTS`, `OPEN_HOUR`, `CLOSE_HOUR`, `SLOT_MINUTES`) to match your setup.
-
-## Data format (`data/reservations.json`)
-
-```json
-{
-  "reservations": [
-    {
-      "id": "unique-id",
-      "court": "Court 1",
-      "date": "2026-09-05",
-      "startTime": "14:00",
-      "customerName": "Jane Doe",
-      "phone": "555-1234",
-      "notes": ""
-    }
-  ]
-}
-```
+Use a modern browser and serve the files over HTTP for ES modules. A local copy uses the live repository unless you mock the API. Run the offline scheduling and storage tests with Node 22.12+ using `node --test tests/schedule.test.mjs`. The tests mock GitHub and never write live data.
