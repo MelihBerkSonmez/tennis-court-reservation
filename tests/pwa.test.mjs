@@ -79,7 +79,8 @@ test('precache is complete and serves offline navigation without intercepting re
     return result;
   }
   assert.equal(await handle(scope+'?v=old'),scope+'index.html');
-  assert.equal(await handle(scope+'app.js?v=3','cors'),scope+'app.js?v=3');
+  const app = new URL(read('index.html').toString().match(/src="(app\.js[^"]*)"/)[1],scope).href;
+  assert.equal(await handle(app,'cors'),app);
   for(const path of [scope+'data/reservations.json','https://api.github.com/repos/test',scope+'other'])
     assert.equal(handle(path),undefined);
   assert.equal(handle(scope,'navigate','PUT'),undefined);

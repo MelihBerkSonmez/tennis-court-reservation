@@ -248,7 +248,11 @@ function cell(date,time,clock,compact) {
   if (!compact) b.append(el('strong','hour',time));
   b.append(el('span','slotName', (type === 'course' ? '↻ ' : '') + label));
   if (!expired && (!first && compact || editable() && (!first || !compact))) {
-    const icon = !first && editable() ? el('span','action plus') : el('span','action',first ? '›' : '·');
+    const icon = el('span', !first && editable() ? 'action plus' : 'action');
+    if (first) {
+      // Center the chevron in the day-row circle independently of the font baseline.
+      icon.innerHTML = '<svg viewBox="0 0 20 20"><path d="M7 5 L13 10 L7 15"/></svg>';
+    } else if (!editable()) icon.textContent = '·';
     icon.setAttribute('aria-hidden','true');
     b.append(icon);
   }

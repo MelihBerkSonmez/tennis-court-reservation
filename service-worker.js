@@ -1,9 +1,9 @@
 // Bump the cache release when shipping a new shell, never for a booking.
 const prefix = 'tennis-court-reservation:shell:';
-const release = prefix + '3';
+const release = prefix + '4';
 const scope = self.registration.scope;
 const assets = [
-  'index.html', 'style.css?v=3', 'app.js?v=3', 'labels.js?v=3', 'pwa.js',
+  'index.html', 'style.css?v=3', 'app.js?v=4', 'labels.js?v=3', 'pwa.js',
   'schedule.js', 'storage.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
 ].map(path => new URL(path, scope).href);
