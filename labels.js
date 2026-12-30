@@ -1,4 +1,22 @@
 const labels = {
+  install:['Uygulamayı yükle','Install app'],
+  updateReady:['Yeni sürüm hazır · Güncelle','New version ready · Update'],
+  cacheWarning:['Çevrimdışı kullanım hazırlanamadı. Sayfayı yenileyin.','Offline setup failed. Reload the page to try again.'],
+  installOnline:['Yüklemek için internete bağlanın.','Connect to the internet to install.'],
+  androidSteps:[
+    'Sayfayı Chrome’da açın.|Sağ üstteki ⋮ menüsüne dokunun.|“Uygulamayı yükle” veya “Yükle ve kısayol oluştur” seçeneğine dokunun. Bazı sürümlerde “Ana ekrana ekle” yazar.|“Yükle”ye dokunun. Ardından ana ekranda Kort’u açın.',
+    'Open this page in Chrome.|Tap the ⋮ menu at the top right.|Choose Install app or Install and create shortcut. Some versions say Add to Home screen.|Tap Install, then open Kort on your home screen.'
+  ],
+  iosSteps:['Safari’de Paylaş’a dokunun.|Ana Ekrana Ekle’yi seçin.|Varsa Web Uygulaması Olarak Aç’ı etkinleştirin ve Ekle’ye dokunun.',
+    'Tap Share in Safari.|Choose Add to Home Screen.|Enable Open as Web App if shown and tap Add.'],
+  desktopSteps:['Chrome veya Edge’de bu sayfayı açın.|Adres çubuğundaki yükleme simgesine veya tarayıcı menüsündeki uygulama yükleme seçeneğine tıklayın.|Yükle’yi seçin.',
+    'Open this page in Chrome or Edge.|Use the install icon in the address bar or the install option in the browser menu.|Choose Install.'],
+  readOnlyCopy:['İnternet bağlantısı yok veya programa erişilemiyor. Son kayıt gösteriliyor. Değişiklik yapılamaz.',
+    'Offline or unable to refresh. Showing the last saved schedule in read-only mode.'],
+  offlineEdit:['Çevrimdışısınız. Değişiklik kaydedilmedi. Bağlanıp tekrar deneyin.',
+    'Offline. No changes saved. Reconnect and try again.'],
+  offlineEmpty:['Kayıtlı program yok. İnternete bağlanıp yenileyin.','No saved schedule. Connect and refresh.'],
+  gotIt:['Tamam','Got it'],
   show:['Anahtarı göster','Show token'], hide:['Anahtarı gizle','Hide token'],
   except:['Bu tarihi atla ve kaydet','Skip this date and save'],
   title: ['Saha Programı','Court Schedule'],

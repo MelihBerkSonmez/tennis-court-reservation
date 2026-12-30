@@ -1,6 +1,7 @@
 import {at, isCourse, nameOf, now, past, plus, weekday, HOURS, suggestions} from './schedule.js';
 import {load, save} from './storage.js';
-import {translate} from './labels.js';
+import {translate} from './labels.js?v=3';
+import {setupPwa, keepSnapshot, readSnapshot, forgetSnapshot} from './pwa.js';
 
 const $ = id => document.getElementById(id);
 const popup = $('popup');
@@ -11,8 +12,10 @@ let selected = now().date;
 let mode = matchMedia('(max-width: 760px)').matches ? 'day' : 'week';
 let data, synced, failure, loading = false, saving = false, revision = 0;
 let lastDay = now().date;
+let named = true;
+const offline = () => navigator.onLine === false;
 const t = key => translate(key,lang);
-const editable = () => !!(data && token && !failure && !saving);
+const editable = () => !!(data && token && !failure && !saving && !offline());
 const locale = () => lang === 'tr' ? 'tr-TR' : 'en-GB';
 const formats = new Map();
 function fmt(date, options = {day:'numeric',month:'long',weekday:'long'}) {
@@ -80,19 +83,41 @@ popup.oncancel = e => { if (saving) e.preventDefault(); };
 function setStatus() {
   const state = failure ? (synced ? t('stale') : '') : loading ? t('loading') :
     token ? t('synced') : t('viewer');
-  $('status').textContent = state + (synced && !loading ? ' · ' + synced : '');
+  const stamp = synced && now(new Date(synced));
+  const when = stamp ? (failure ? short(stamp.date) + ' · ' : '') + stamp.time : '';
+  $('status').textContent = state + (when && !loading ? ' · ' + when : '');
   $('admin').classList.toggle('active', !!token && !failure);
   $('alert').hidden = !failure;
-  $('alert').querySelector('span').textContent = failure ? errorText(failure) : '';
+  const stale = failure?.code === 'offline' && !!data;
+  $('alert').dataset.stale = String(stale);
+  $('alert').querySelector('span').textContent = stale ? t('readOnlyCopy') : failure ? errorText(failure) : '';
   $('retry').disabled = $('refresh').disabled = loading || saving;
 }
 function confirmed(fresh) {
   data = fresh;
-  synced = now().time;
-  failure = null;
+  named = true;
+  synced = Date.now();
+  failure = offline() ? {code:'offline'} : null;
+  keepSnapshot(data,synced,!!token,!!token && token === localStorage.getItem(tokenKey));
+}
+function restoreLast() {
+  const saved = readSnapshot(!!token);
+  if (saved && (!synced || saved.stamp > synced)) {
+    data = saved.data;
+    named = saved.named;
+    synced = saved.stamp;
+  }
+}
+function disconnected() {
+  if (!saving) { ++revision; loading = false; }
+  restoreLast();
+  failure = {code:'offline'};
+  if (popup.open && !saving) warn(t('offlineEdit'));
+  render();
 }
 async function refresh() {
   if (saving) return;
+  if (offline()) return disconnected();
   const seq = ++revision;
   loading = true;
   setStatus();
@@ -100,7 +125,10 @@ async function refresh() {
     const fresh = await load(token);
     if (revision === seq) confirmed(fresh.data);
   } catch(e) {
-    if (revision === seq) failure = e;
+    if (revision === seq) {
+      if (e.code === 'offline') restoreLast();
+      failure = e;
+    }
   } finally {
     if (revision === seq) { loading = false; render(); }
   }
@@ -121,6 +149,10 @@ function busy(button, state) {
 }
 async function commit(edit, button) {
   if (saving) return;
+  if (offline() || failure?.code === 'offline') {
+    warn(t('offlineEdit'));
+    return;
+  }
   busy(button,true);
   let success = false;
   try {
@@ -167,6 +199,7 @@ function openAdmin() {
     sessionStorage.removeItem(tokenKey);
     localStorage.removeItem(tokenKey);
     token = '';
+    forgetSnapshot();
     close();
     render();
     refresh();
@@ -204,7 +237,7 @@ function cell(date,time,clock,compact) {
   const first = rows[0];
   const type = !first ? 'free' : rows.length > 1 ? 'duplicate' : isCourse(first) ? 'course' : 'booked';
   const expired = past(date,time,clock);
-  const label = first && token && rows.length === 1 ? nameOf(first) : t(type);
+  const label = first && token && named && rows.length === 1 ? nameOf(first) : t(type);
   const b = btn('', () => {
     if (!editable()) return;
     if (!first) editor(date,time);
@@ -215,11 +248,11 @@ function cell(date,time,clock,compact) {
   if (!compact) b.append(el('strong','hour',time));
   b.append(el('span','slotName', (type === 'course' ? '↻ ' : '') + label));
   if (!expired && (!first && compact || editable() && (!first || !compact))) {
-    const icon = el('span','action',first ? '›' : editable() ? '+' : '·');
+    const icon = !first && editable() ? el('span','action plus') : el('span','action',first ? '›' : '·');
     icon.setAttribute('aria-hidden','true');
     b.append(icon);
   }
-  if (rows.length > 1 && token) b.title = rows.map(nameOf).join(' / ');
+  if (rows.length > 1 && token && named) b.title = rows.map(nameOf).join(' / ');
   else b.title = label;
   b.setAttribute('aria-label',detail(date,time)+' · '+t(type)+(label !== t(type) ? ' · '+label : ''));
   b.disabled = !editable() || expired;
@@ -250,7 +283,7 @@ function render() {
     $('strip').append(b);
   }
   if (!data) {
-    agenda.append(el('p','empty',failure ? t('offline') : t('loading')));
+    agenda.append(el('p','empty',failure ? t(failure.code === 'offline' ? 'offlineEmpty' : 'offline') : t('loading')));
     return;
   }
   if (!token && !failure) agenda.append(btn(t('signIn'),openAdmin,'signin'));
@@ -260,8 +293,8 @@ function render() {
     summary.append(el('strong','',fmt(selected)),el('span','',free.length+' '+t('openCount')));
     agenda.append(summary);
     if (editable() && free.length && selected === clock.date) {
-      const fast = btn('',()=>editor(selected,free[0]),'fast');
-      fast.append(el('span','',t('nextFree')),el('strong','',free[0]),el('span','action','+'));
+      const fast = btn('',()=>{ if (editable()) editor(selected,free[0]); },'fast');
+      fast.append(el('span','',t('nextFree')),el('strong','',free[0]),el('span','action plus'));
       agenda.append(fast);
     }
     const list = el('div','list');
@@ -421,5 +454,16 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { tick(); refresh(); }
 });
 setInterval(() => { if (!document.hidden) tick(); },60000);
+window.addEventListener('offline',disconnected);
+window.addEventListener('online',refresh);
+setupPwa({
+  install: $('install'), update: $('update'),
+  safeToReload: () => !saving && !popup.open,
+  help(key) {
+    const steps = el('ol','installSteps');
+    for (const step of t(key).split('|')) steps.append(el('li','',step));
+    modal(t('install'),steps,btn(t('gotIt'),close,'primary'));
+  }
+});
 translatePage();
 refresh();

@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f39">
   <title>Saha Programı</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Kort">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -28,6 +33,12 @@
     </div>
   </header>
   <main class="wrap">
+    <button id="install" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      <span data-t="install"></span>
+    </button>
+    <button id="update" class="secondary" data-t="updateReady" hidden></button>
+    <p id="cacheWarning" role="status" data-t="cacheWarning" hidden></p>
     <div class="intro">
       <div><h2>Ana Kort</h2><div id="status" role="status"></div></div>
       <div class="tabs">
@@ -60,6 +71,6 @@
     <div id="error" role="alert" hidden></div>
   </dialog>
   <div role="status" id="toast" hidden></div>
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

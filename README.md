@@ -19,6 +19,16 @@ A Turkish and English schedule for one court, hosted on GitHub Pages with no bui
 - Previously saved token and language preferences are supported. Reload old tabs after upgrades. The old application does not understand course exceptions or end dates.
 - The schedule uses Europe/Istanbul time. Court, hourly slots and timezone are in schedule.js. The GitHub Contents API URL and main branch are in storage.js. Update existing data before changing the allowed court or hours.
 
+## Install on Android
+
+Open the site in Chrome, tap **Uygulamayı yükle** and confirm. If Chrome does not offer the native prompt, follow the instructions in the dialog. The app appears as **Kort** on the home screen. Open it online the first time. If needed, sign in from Yönetici and choose the remember option only on your personal phone.
+
+The service worker is scoped to this project. It preloads the interface and icons only. It never caches GitHub API responses, writes or credentials. The page keeps a time-stamped copy of confirmed slots for offline reading. It stores names persistently only for remembered admins, otherwise names last for the signed-in session. Sign-out clears the copy. Browsers may clear local data. The schedule in the repository is always authoritative.
+
+Offline mode is read-only. The app refreshes when connectivity returns. No changes are queued. If a save is interrupted, check the schedule online before retrying.
+
+For each UI release bump the cache release in service-worker.js, keep the asset list in sync with the HTML and imports, and publish the files together. Existing installations check for updates on launch and periodically. **Güncelle** applies a waiting version early. An open editor or in-progress save defers reload. Run the complete offline test suite with `node --test tests/*.test.mjs`.
+
 ## Schedule rules
 
 Phones open on a day. Larger screens open on a week. Tap the month to jump to any date or a weekday header to see that day. For a one-time booking tap a free hour, enter a name, and save. Suggestions come from existing bookings and courses. No separate contact list is stored.

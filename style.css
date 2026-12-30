@@ -1,7 +1,7 @@
 :root {
   --pine:#103f39; --green:#11634f; --lime:#daf675;
   --paper:#f5f6f1; --ink:#183732; --muted:#566d65; --line:#dae2dc;
-  --mint:#e6f5ec; --sky:#e2eefb; --blue:#224f81; --clay:#ffe6d5; --rust:#90421e;
+  --mint:#e6f5ec; --lavender:#e9d8ff; --purple:#53218a; --clay:#ffe6d5; --rust:#90421e;
   --red:#a63029;
   font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
@@ -74,11 +74,33 @@ h2 {font:600 34px/1.15 Georgia,serif; letter-spacing:-1px; overflow-wrap:anywher
 .slot.free {background:#f5faf6; color:var(--green); border-color:#dfede3; font-weight:500}
 .booked {--dot:#d37139}
 .slot.booked {background:var(--clay); color:var(--rust)}
-.course {--dot:#4b81c3}
-.slot.course {background:var(--sky); color:var(--blue)}
+.course {--dot:#7e3cb4}
+.slot.course {background:var(--lavender); color:var(--purple); box-shadow:inset 4px 0 var(--dot)}
+.slot.course.past {background:#f0eaf6; color:#705883; --dot:#aa90bf}
 .slot.duplicate {background:#ffdfdb; color:var(--red)}
 .slot.past {background:#f3f4f2; border-color:transparent; color:#747d79}
 .action {font-size:23px; font-weight:400; line-height:1}
+/* Crosshairs share the exact center of the circle, independent of font metrics. */
+.action.plus {position:relative; display:block; width:20px; height:20px; flex:none}
+.action.plus::before,.action.plus::after {
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  background:currentColor; width:16px; height:2px; border-radius:1px
+}
+.action.plus::after {width:2px; height:16px}
+main.wrap {display:flex; flex-direction:column}
+#install {order:1; align-self:center; color:var(--green); margin:-18px 0 20px; font-size:15px}
+#install:hover {background:var(--mint)}
+#update,#cacheWarning {margin-top:10px; background:var(--mint); color:var(--pine); padding:10px; border-radius:12px}
+#alert span {overflow-wrap:anywhere}
+#alert[data-stale="true"] {background:#fff0cc; color:#704400}
+.installSteps {padding-left:24px; margin:0; line-height:1.5}
+.installSteps li {padding:4px 0 6px 4px}
+.installSteps li::marker {font-weight:700; color:var(--green)}
+@media (max-width:760px) {
+  #install {order:0; margin:6px 0 -6px; width:100%; background:#e5efe4; border:1px solid #d4e4d5}
+  #status {max-width:48vw}
+}
+@media (display-mode:standalone) {#install {display:none}}
 .list .slot {justify-content:flex-start; font-size:17px; text-align:left}
 .list .hour {font-size:18px; text-align:left; min-width:70px; border-right:1px solid #24463524; margin-right:9px}
 .list .action {margin-left:auto; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#ffffffbf; flex:none}
